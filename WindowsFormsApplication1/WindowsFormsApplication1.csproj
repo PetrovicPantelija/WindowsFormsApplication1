@@ -1435,6 +1435,7 @@
     </Compile>
     <Compile Include="PakovanjaPlanovi\InsertPakovanja.cs" />
     <Compile Include="PakovanjaPlanovi\InsertRedosledPlaniranja.cs" />
+    <Compile Include="PakovanjaPlanovi\NalepniceSastavnica.cs" />
     <Compile Include="PakovanjaPlanovi\KompletiPaket.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -766,6 +766,30 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
                 conn.Close();
             }
         }
+        // ZAH-015: vraca broj promenjenih redova DelNalogProizvodni, -1 ako je doslo do greske
+        public int UpisiRNuLA(int IDPlana, string Korisnik)
+        {
+            using (SqlConnection conn = new SqlConnection(connect))
+            {
+                try
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = "UpisiRNuLA";
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.Add(new SqlParameter("@IDPlana", SqlDbType.Int) { Value = IDPlana });
+                        cmd.Parameters.Add(new SqlParameter("@Korisnik", SqlDbType.NVarChar, 50) { Value = (Korisnik ?? "").Trim() });
+                        return Convert.ToInt32(cmd.ExecuteScalar());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Prebacivanje u LA nije uspelo: " + ex.Message, "RN u LA", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return -1;
+                }
+            }
+        }
         public void DeleteKompletiraniPlanovi(int IDPlana, int RN)
         {
             using (SqlConnection conn = new SqlConnection(connect))

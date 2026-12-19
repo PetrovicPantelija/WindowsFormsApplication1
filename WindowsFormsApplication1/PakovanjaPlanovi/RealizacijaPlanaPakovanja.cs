@@ -749,6 +749,39 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
             frm.Show();
         }
 
+        // ZAH-015: svi kompletirani RN-ovi plana (KompletiraniPlanovi) prelaze u status LA
+        private void btnRNuLA_Click(object sender, EventArgs e)
+        {
+            int broj;
+            using (SqlConnection conn = new SqlConnection(connect))
+            using (SqlCommand cmd = new SqlCommand("select count(distinct RN) from KompletiraniPlanovi where IDPlana=@Plan", conn))
+            {
+                cmd.Parameters.Add(new SqlParameter("@Plan", SqlDbType.Int) { Value = planPakovanja });
+                conn.Open();
+                broj = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+            if (broj == 0)
+            {
+                MessageBox.Show("U ovom planu nema kompletiranih RN-ova.", "RN u LA");
+                return;
+            }
+            var odgovor = MessageBox.Show("Kompletiranih RN-ova u planu: " + broj + ".\nPrebaciti ih u status LA?", "RN u LA", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (odgovor != DialogResult.Yes) return;
+
+            InsertPakovanja ins = new InsertPakovanja();
+            int promenjeno = ins.UpisiRNuLA(planPakovanja, Korisnik);
+            if (promenjeno >= 0)
+            {
+                MessageBox.Show("Prebačeno u LA (stavki naloga): " + promenjeno + ".\nRN-ovi koji su već u LA ili zatvoreni nisu menjani.", "RN u LA");
+            }
+        }
+
+        // ZAH-015: nalepnice, po jedna za svaki artikal sastavnice kompletiranih RN-ova
+        private void btnNalepnice_Click(object sender, EventArgs e)
+        {
+            NalepniceSastavnica.Stampaj(this, planPakovanja);
+        }
+
         private void btnNalogOkov_Click(object sender, EventArgs e)
         {
             string sklad = "4,11";

@@ -58,6 +58,8 @@
             this.btnObrisi = new System.Windows.Forms.Button();
             this.btnKompletirano = new System.Windows.Forms.Button();
             this.button1 = new System.Windows.Forms.Button();
+            this.btnRNuLA = new System.Windows.Forms.Button();
+            this.btnNalepnice = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView3)).BeginInit();
@@ -407,12 +409,38 @@
             this.button1.UseVisualStyleBackColor = false;
             this.button1.Click += new System.EventHandler(this.button1_Click_1);
             // 
+            // btnRNuLA
+            // 
+            this.btnRNuLA.BackColor = System.Drawing.Color.Yellow;
+            this.btnRNuLA.ForeColor = System.Drawing.Color.Black;
+            this.btnRNuLA.Location = new System.Drawing.Point(1223, 123);
+            this.btnRNuLA.Name = "btnRNuLA";
+            this.btnRNuLA.Size = new System.Drawing.Size(180, 27);
+            this.btnRNuLA.TabIndex = 21;
+            this.btnRNuLA.Text = "Kompletirane RN u LA";
+            this.btnRNuLA.UseVisualStyleBackColor = false;
+            this.btnRNuLA.Click += new System.EventHandler(this.btnRNuLA_Click);
+            // 
+            // btnNalepnice
+            // 
+            this.btnNalepnice.BackColor = System.Drawing.Color.Yellow;
+            this.btnNalepnice.ForeColor = System.Drawing.Color.Black;
+            this.btnNalepnice.Location = new System.Drawing.Point(1409, 123);
+            this.btnNalepnice.Name = "btnNalepnice";
+            this.btnNalepnice.Size = new System.Drawing.Size(220, 27);
+            this.btnNalepnice.TabIndex = 22;
+            this.btnNalepnice.Text = "Nalepnice sastavnica (kompleti)";
+            this.btnNalepnice.UseVisualStyleBackColor = false;
+            this.btnNalepnice.Click += new System.EventHandler(this.btnNalepnice_Click);
+            // 
             // RealizacijaPlanaPakovanja
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.ForestGreen;
             this.ClientSize = new System.Drawing.Size(1839, 849);
+            this.Controls.Add(this.btnNalepnice);
+            this.Controls.Add(this.btnRNuLA);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.btnObrisi);
             this.Controls.Add(this.listMagacin);
@@ -486,5 +514,7 @@
         private System.Windows.Forms.Label label6;
         private System.Windows.Forms.Button btnKompletirano;
         private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Button btnRNuLA;
+        private System.Windows.Forms.Button btnNalepnice;
     }
 }
