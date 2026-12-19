@@ -92,7 +92,14 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
                 c.ReadOnly = c.Name != KolonaKomplet;
             }
 
-            // vrati ranije stiklirane (Refresh / Rezervisi menjaju spisak) i izbaci one kojih vise nema
+            VratiCekirane();
+        }
+
+        // vrati ranije stiklirane (Refresh / Rezervisi menjaju spisak) i izbaci one kojih vise nema;
+        // zove se i posle sortiranja, jer grid tada brise vrednosti nevezane kolone
+        private void VratiCekirane()
+        {
+            if (!dataGridView1.Columns.Contains(KolonaKomplet)) return;
             punjenjeKolone = true;
             var postojeci = new HashSet<int>();
             foreach (DataGridViewRow row in dataGridView1.Rows)
@@ -124,6 +131,11 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
             int id = Convert.ToInt32(row.Cells[0].Value);
             bool cekirano = row.Cells[KolonaKomplet].Value is bool && (bool)row.Cells[KolonaKomplet].Value;
             if (cekirano) cekiraneStavke.Add(id); else cekiraneStavke.Remove(id);
+        }
+
+        private void dataGridView1_Sorted(object sender, EventArgs e)
+        {
+            VratiCekirane();
         }
 
         string pomMagacini;
@@ -255,6 +267,7 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
         {
             dataGridView1.CurrentCellDirtyStateChanged += dataGridView1_CurrentCellDirtyStateChanged;
             dataGridView1.CellValueChanged += dataGridView1_CellValueChanged;
+            dataGridView1.Sorted += dataGridView1_Sorted;
             FillCombo();
             FillCkList();
             FillGV();

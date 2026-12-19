@@ -55,6 +55,15 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
             var doc = new PrintDocument();
             doc.DocumentName = "Nalepnice sastavnice - plan " + plan;
             doc.OriginAtMargins = false;
+
+            // izbor stampaca (Zebra); bez ovoga bi pregled stampao na podrazumevani stampac
+            using (var izbor = new PrintDialog())
+            {
+                izbor.Document = doc;
+                izbor.UseEXDialog = true;
+                if (izbor.ShowDialog(owner) != DialogResult.OK) return;
+            }
+
             doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
             doc.DefaultPageSettings.PaperSize = new PaperSize("Nalepnica",
                 (int)Math.Round(SirinaMm / 25.4f * 100f), (int)Math.Round(VisinaMm / 25.4f * 100f));
@@ -169,6 +178,10 @@ ORDER BY k.Raspored, s.RNBroj, m.MpStaraSif";
         // samo cifre (RN); start/stop znak je '*'
         private static float CrtajCode39(Graphics g, string tekst, float x, float y, float visina, float uski)
         {
+            // uski modul na ceo broj tacaka stampaca (Zebra 203 dpi: 2 tacke = 0,25 mm), da sve trake budu iste sirine
+            float tacka = 25.4f / g.DpiX;
+            uski = Math.Max(1f, (float)Math.Round(uski / tacka)) * tacka;
+            x = (float)Math.Round(x / tacka) * tacka;
             float siroki = uski * 3f;
             string kod = "*" + tekst + "*";
             float tx = x;
