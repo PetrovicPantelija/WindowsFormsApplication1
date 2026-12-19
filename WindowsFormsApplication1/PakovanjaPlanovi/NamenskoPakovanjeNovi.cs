@@ -68,6 +68,8 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
         }
         List<PrviDan> prviDanList;
         List<DrugiDan> drugiDanList;
+        // pun kumulativ potreba do d1 (pre oduzimanja Danas i filtriranja) - baza za Dan+2
+        List<PrviDan> kumulativD1 = new List<PrviDan>();
 
         string d, d1, d2;
         string danas = DateTime.Now.DayOfWeek.ToString();
@@ -141,6 +143,8 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
                 }
             }
 
+            kumulativD1 = prviDanList.Select(x => new PrviDan { MP = x.MP, Sifra = x.Sifra, Naziv = x.Naziv, Skladiste = x.Skladiste, Potrebno = x.Potrebno }).ToList();
+
             foreach (var item in danasList)
             {
                 var matched = prviDanList.FirstOrDefault(x => x.MP == item.MP && x.Skladiste == item.Skladiste);
@@ -192,7 +196,7 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
             }
 
 
-            foreach(var item in prviDanList)
+            foreach (var item in kumulativD1)
             {
                 var matched = drugiDanList.FirstOrDefault(x => x.MP == item.MP && x.Skladiste == item.Skladiste);
                 if (matched != null)
@@ -213,25 +217,25 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
         {
 
 
+            // d = danas, d1 = Dan+1, d2 = Dan+2 (petak: sub, pon; subota: pon, uto; ostalo: +1, +2)
             if (danas == "Friday")
             {
                 d = DateTime.Now.ToString("yyyy-MM-dd");
                 d1 = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
                 d2 = DateTime.Now.AddDays(3).ToString("yyyy-MM-dd");
             }
-            if (danas == "Saturday")
+            else if (danas == "Saturday")
             {
                 d = DateTime.Now.ToString("yyyy-MM-dd");
                 d1 = DateTime.Now.AddDays(2).ToString("yyyy-MM-dd");
                 d2 = DateTime.Now.AddDays(3).ToString("yyyy-MM-dd");
             }
-            if (danas!="Saturday" || danas!="Friday")
+            else
             {
                 d = DateTime.Now.ToString("yyyy-MM-dd");
                 d1 = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
                 d2 = DateTime.Now.AddDays(2).ToString("yyyy-MM-dd");
             }
-
             FillListDanas();
             FillDanPrvi();
             FillDrugiDan();

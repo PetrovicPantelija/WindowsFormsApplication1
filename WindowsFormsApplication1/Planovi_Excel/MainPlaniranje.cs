@@ -178,8 +178,8 @@ namespace WindowsFormsApplication1.Planovi_Excel
         private void lblProdajaGP_Click(object sender, EventArgs e)
         {
             frmProdajaGP frm = new frmProdajaGP();
-            if (frm.Pravo) frm.Show();
-            else frm.Dispose();
+           frm.Show();
+          
         }
 
         private void label9_Click(object sender, EventArgs e)
