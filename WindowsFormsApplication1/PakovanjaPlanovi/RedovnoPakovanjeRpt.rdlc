@@ -538,6 +538,15 @@
               </TablixMembers>
             </TablixRowHierarchy>
             <DataSetName>DataSet1</DataSetName>
+            <Filters>
+              <Filter>
+                <FilterExpression>=IIf(Left(LCase(Fields!Kod.Value &amp; ""), 2) = "kk" Or Left(LCase(Fields!Kod.Value &amp; ""), 2) = "st" Or Left(LCase(Fields!Kod.Value &amp; ""), 2) = "um" Or Left(LCase(Fields!Kod.Value &amp; ""), 2) = "kb", 0, 1)</FilterExpression>
+                <Operator>Equal</Operator>
+                <FilterValues>
+                  <FilterValue DataType="Integer">=1</FilterValue>
+                </FilterValues>
+              </Filter>
+            </Filters>
             <Top>1.61078cm</Top>
             <Left>0.26141cm</Left>
             <Height>2.48438cm</Height>

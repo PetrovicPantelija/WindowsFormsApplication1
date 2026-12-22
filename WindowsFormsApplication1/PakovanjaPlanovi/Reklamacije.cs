@@ -31,6 +31,8 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
         DateTime datum2;
         private void FillGV()
         {
+            DateTime datum = DateTime.Now;
+            string datumPom = datum.ToString("yyyy-MM-dd");
             //var query = "select RkShipping.DatumUtovara,RkShippingItemRec.* from RkShippingItemRec inner join RkShipping on RkShippingItemRec.ShipingIDz=RkShipping.ShippingID Where RkShipping.DatumUtovara>=GetDate()";
             var query = "select RkShippingItemRecPocetna.ShippingItemRecID, RkShippingItemRecPocetna.ShipingIdz,  RkShippingPocetna.ShippingNo as BarkodIstovara, RkShippingPocetna.BrojUtovara as BrojUtovara," +
                 "RkShippingPocetna.BrojIstovara as BrojIstovara, RkShippingItemRecPocetna.SifraElementa as Element, Saloni.MestoIsporuke, RkShippingItemRecPocetna.SifraReklamacije, RkShippingItemRecPocetna.NazivReklamacije, " +
@@ -40,7 +42,7 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
                 "inner join RkShippingPocetna on  RkShippingPocetna.ShippingID = RkShippingItemRecPocetna.ShipingIdz  " +
                 "inner join SysKomitenti on RkShippingPocetna.KupacIDz = SysKomitenti.KomintentID " +
                 "inner join Saloni on RkShippingPocetna.SalonIDz = Saloni.SifraKomintentaMestoIsporuke " +
-                "where RkShippingPocetna.DatumUtovara >= GETDATE() " +
+                "where RkShippingPocetna.DatumUtovara >= '" + datumPom + "'" +
                 "Union " +
                 "Select RkShippingItemRec.ShippingItemRecID, RkShippingItemRec.ShipingIdz,  RkShipping.ShippingNo as BarkodIstovara, RkShipping.BrojUtovara as BrojUtovara,RkShipping.BrojIstovara as BrojIstovara, " +
                 "RkShippingItemRec.SifraElementa as Element, Saloni.MestoIsporuke, RkShippingItemRec.SifraReklamacije, RkShippingItemRec.NazivReklamacije, RkShippingItemRec.KolicinaOrg, RkShippingItemRec.Zapisnik, " +
@@ -50,7 +52,7 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
                 "inner join RkShipping on  RkShipping.ShippingID = RkShippingItemRec.ShipingIdz  " +
                 "inner join SysKomitenti on RkShipping.KupacIDz = SysKomitenti.KomintentID " +
                 "inner join Saloni on RkShipping.SalonIDz = Saloni.SifraKomintentaMestoIsporuke " +
-                "where RkShipping.DatumUtovara>=GETDATE()";
+                 "where RkShipping.DatumUtovara >= '" + datumPom + "'";
             SqlConnection conn = new SqlConnection(connect);
             var da = new SqlDataAdapter(query, conn);
             var ds = new DataSet();

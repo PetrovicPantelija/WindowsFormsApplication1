@@ -68,6 +68,76 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
             }
         }
 
+        // --- Kolona "Komplet" (checkbox) na dataGridView1 ---
+        // Vazi za redovno i namensko pakovanje (obe otvaraju ovu formu).
+        private const string KolonaKomplet = "colKomplet";
+        private readonly HashSet<int> cekiraneStavke = new HashSet<int>(); // ID stavki plana (Cells[0]); preživljava ponovno punjenje
+        private bool punjenjeKolone;
+
+        private void DodajKolonuKomplet()
+        {
+            var kol = new DataGridViewCheckBoxColumn
+            {
+                Name = KolonaKomplet,
+                HeaderText = "Komplet",
+                Width = 60,
+                ThreeState = false,
+                FalseValue = false,
+                TrueValue = true
+            };
+            dataGridView1.Columns.Add(kol);
+
+            foreach (DataGridViewColumn c in dataGridView1.Columns)
+            {
+                c.ReadOnly = c.Name != KolonaKomplet;
+            }
+
+            VratiCekirane();
+        }
+
+        // vrati ranije stiklirane (Refresh / Rezervisi menjaju spisak) i izbaci one kojih vise nema;
+        // zove se i posle sortiranja, jer grid tada brise vrednosti nevezane kolone
+        private void VratiCekirane()
+        {
+            if (!dataGridView1.Columns.Contains(KolonaKomplet)) return;
+            punjenjeKolone = true;
+            var postojeci = new HashSet<int>();
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                int id = Convert.ToInt32(row.Cells[0].Value);
+                postojeci.Add(id);
+                row.Cells[KolonaKomplet].Value = cekiraneStavke.Contains(id);
+            }
+            cekiraneStavke.IntersectWith(postojeci);
+            punjenjeKolone = false;
+        }
+
+        private void dataGridView1_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            // checkbox se upisuje odmah po kliku, ne tek pri napustanju celije
+            if (dataGridView1.IsCurrentCellDirty && dataGridView1.CurrentCell != null
+                && dataGridView1.CurrentCell.OwningColumn.Name == KolonaKomplet)
+            {
+                dataGridView1.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        private void dataGridView1_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (punjenjeKolone || e.RowIndex < 0) return;
+            if (dataGridView1.Columns[e.ColumnIndex].Name != KolonaKomplet) return;
+
+            var row = dataGridView1.Rows[e.RowIndex];
+            int id = Convert.ToInt32(row.Cells[0].Value);
+            bool cekirano = row.Cells[KolonaKomplet].Value is bool && (bool)row.Cells[KolonaKomplet].Value;
+            if (cekirano) cekiraneStavke.Add(id); else cekiraneStavke.Remove(id);
+        }
+
+        private void dataGridView1_Sorted(object sender, EventArgs e)
+        {
+            VratiCekirane();
+        }
+
         string pomMagacini;
         private void GetChecked()
         {
@@ -95,7 +165,13 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
             var da = new SqlDataAdapter(query, conn);
             var ds = new DataSet();
             da.Fill(ds);
-            dataGridView1.ReadOnly = true;
+            // kolona za komplet se uklanja pre ponovnog vezivanja i dodaje na kraj posle (indeksi 0..N ostaju isti)
+            if (dataGridView1.Columns.Contains(KolonaKomplet))
+            {
+                dataGridView1.Columns.Remove(KolonaKomplet);
+            }
+            dataGridView1.ReadOnly = false;               // samo kolona Komplet je izmenljiva
+            dataGridView1.AllowUserToDeleteRows = false;  // Delete ne sme da brise redove iz tabele
             dataGridView1.DataSource = ds.Tables[0];
 
             dataGridView1.Columns[0].Width = 60;
@@ -109,6 +185,8 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
 
             dataGridView1.BackgroundColor = System.Drawing.Color.FromArgb(125, 158, 192);
             dataGridView1.MultiSelect = false;
+
+            DodajKolonuKomplet();
 
             dataGridView1.AutoResizeColumnHeadersHeight();
 
@@ -187,11 +265,14 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
 
         private void RealizacijaPlanaPakovanja_Load(object sender, EventArgs e)
         {
+            dataGridView1.CurrentCellDirtyStateChanged += dataGridView1_CurrentCellDirtyStateChanged;
+            dataGridView1.CellValueChanged += dataGridView1_CellValueChanged;
+            dataGridView1.Sorted += dataGridView1_Sorted;
             FillCombo();
             FillCkList();
             FillGV();
             groupBox1.Visible = false;
-            
+
         }
         private void dataGridView1_RowPrePaint(object sender, DataGridViewRowPrePaintEventArgs e)
         {
@@ -649,12 +730,28 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
         {
             InsertPakovanja ins = new InsertPakovanja();
 
-            foreach(DataGridViewRow row in dataGridView1.Rows)
+            // u komplete ide sve stiklirano u koloni Komplet; ako nista nije stiklirano, vazi stari nacin (selektovani redovi)
+            var zaKomplet = new List<DataGridViewRow>();
+            foreach (DataGridViewRow row in dataGridView1.Rows)
             {
-                if (row.Selected)
+                if (cekiraneStavke.Contains(Convert.ToInt32(row.Cells[0].Value)))
                 {
-                    ins.InsertKompletiraniPlanovi(planPakovanja, Convert.ToInt32(row.Cells[2].Value.ToString()), Convert.ToInt32(row.Cells[0].Value.ToString()),0);
+                    zaKomplet.Add(row);
                 }
+            }
+            if (zaKomplet.Count == 0)
+            {
+                foreach (DataGridViewRow row in dataGridView1.Rows)
+                {
+                    if (row.Selected) zaKomplet.Add(row);
+                }
+            }
+
+            foreach (DataGridViewRow row in zaKomplet)
+            {
+                int idStavke = Convert.ToInt32(row.Cells[0].Value.ToString());
+                ins.InsertKompletiraniPlanovi(planPakovanja, Convert.ToInt32(row.Cells[2].Value.ToString()), idStavke, 0);
+                cekiraneStavke.Remove(idStavke);
             }
             FillGV();
         }
@@ -663,6 +760,39 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
         {
             NalogKomplet frm = new NalogKomplet(planPakovanja);
             frm.Show();
+        }
+
+        // ZAH-015: svi kompletirani RN-ovi plana (KompletiraniPlanovi) prelaze u status LA
+        private void btnRNuLA_Click(object sender, EventArgs e)
+        {
+            int broj;
+            using (SqlConnection conn = new SqlConnection(connect))
+            using (SqlCommand cmd = new SqlCommand("select count(distinct RN) from KompletiraniPlanovi where IDPlana=@Plan", conn))
+            {
+                cmd.Parameters.Add(new SqlParameter("@Plan", SqlDbType.Int) { Value = planPakovanja });
+                conn.Open();
+                broj = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+            if (broj == 0)
+            {
+                MessageBox.Show("U ovom planu nema kompletiranih RN-ova.", "RN u LA");
+                return;
+            }
+            var odgovor = MessageBox.Show("Kompletiranih RN-ova u planu: " + broj + ".\nPrebaciti ih u status LA?", "RN u LA", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (odgovor != DialogResult.Yes) return;
+
+            InsertPakovanja ins = new InsertPakovanja();
+            int promenjeno = ins.UpisiRNuLA(planPakovanja, Korisnik);
+            if (promenjeno >= 0)
+            {
+                MessageBox.Show("Prebačeno u LA (stavki naloga): " + promenjeno + ".\nRN-ovi koji su već u LA ili zatvoreni nisu menjani.", "RN u LA");
+            }
+        }
+
+        // ZAH-015: nalepnice, po jedna za svaki artikal sastavnice kompletiranih RN-ova
+        private void btnNalepnice_Click(object sender, EventArgs e)
+        {
+            NalepniceSastavnica.Stampaj(this, planPakovanja);
         }
 
         private void btnNalogOkov_Click(object sender, EventArgs e)

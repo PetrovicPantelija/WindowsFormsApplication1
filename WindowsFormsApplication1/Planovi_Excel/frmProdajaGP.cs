@@ -39,9 +39,7 @@ namespace WindowsFormsApplication1.Planovi_Excel
             InitializeComponent();
             JelaTema.Primeni(this);
             SfGridPomocnik.Stilizuj(sfGrid);
-            IdGrupe();
-            IdForme();
-            PravoPristupa();
+           
         }
 
         // ------------------------------------------------------------------ prava pristupa (isti model kao ostale forme)
@@ -107,6 +105,9 @@ namespace WindowsFormsApplication1.Planovi_Excel
 
         private void frmProdajaGP_Load(object sender, EventArgs e)
         {
+            IdGrupe();
+            IdForme();
+            PravoPristupa();
             if (!Pravo) return;
             try
             {

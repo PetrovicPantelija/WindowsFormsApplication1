@@ -76,7 +76,7 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
             Raspored
         FROM KompletiraniPlanovi p
         INNER JOIN StavkePlanaPakovanja spp ON p.RN = spp.RNBroj
-        WHERE spp.IDPlanPakovanja = " + plan;
+        WHERE p.IDPlana = " + plan + " AND spp.IDPlanPakovanja = " + plan;
 
             using (SqlConnection conn = new SqlConnection(connect))
             {
