@@ -1730,6 +1730,12 @@
     <Compile Include="Planovi_Excel\PripadnostKP.Designer.cs">
       <DependentUpon>PripadnostKP.cs</DependentUpon>
     </Compile>
+    <Compile Include="Planovi_Excel\RadniCentri.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Planovi_Excel\RadniCentri.Designer.cs">
+      <DependentUpon>RadniCentri.cs</DependentUpon>
+    </Compile>
     <Compile Include="Planovi_Excel\RadniCentarLog.cs">
       <SubType>Form</SubType>
     </Compile>
