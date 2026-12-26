@@ -538,6 +538,7 @@ namespace WindowsFormsApplication1.Planovi_Excel
             SqlCommand cmd = conn.CreateCommand();
             cmd.CommandText = "AzurirajIzlaznost";
             cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandTimeout = 1000;
 
             SqlParameter id = new SqlParameter();
             id.ParameterName = "@IDPlana";

@@ -276,6 +276,9 @@ namespace WindowsFormsApplication1.Nabavka
 
         // Isto kao dataGridView3 (Sumirano po artiklu) u PregledPodPlan,
         // samo sto #Artikli obuhvata sve cekirane planove i podplanove.
+        // Zaliha = trenutno stanje artikla (Promet: prijem - izdavanje) na njegovom osnovnom skladistu i osnovnoj lokaciji
+        // (ako osnovna lokacija nije uneta, racuna se celo skladiste).
+        // Nedostaje = Potrebno - Zaliha, a 0 ako zaliha pokriva potrebu.
         private void FillGV()
         {
             List<int> planovi = CekiraniPlanovi();
@@ -399,6 +402,15 @@ SELECT
     KoKolMateriala,
     Potroseno,
     CONVERT(NUMERIC(22,4), KoKolMateriala - Potroseno) AS Potrebno,
+    CONVERT(NUMERIC(22,4), ISNULL(
+        (
+            SELECT SUM(ISNULL(Z.PrPrevKol, 0) - ISNULL(Z.PrIzdKol, 0))
+            FROM Promet Z
+            WHERE Z.PrSifMp = Osnova.KoPodSifMp
+              AND Z.PrSifSklad = Osnova.MpOsnSklad
+              AND (Osnova.MpOsnLokacija = '' OR Z.PrLokacija = Osnova.MpOsnLokacija)
+        ), 0
+    )) AS Zaliha,
     JM,
     MpOsnSklad,
     MpOsnLokacija
@@ -421,6 +433,8 @@ ORDER BY
                     Cursor = Cursors.Default;
                 }
 
+                DodajNedostaje(dt);
+
                 _dtOriginal = dt.Copy();
                 _dtPrikaz = dt;
                 sfGrid.DataSource = dt;
@@ -429,6 +443,19 @@ ORDER BY
                                "   Podplanova: " + (svi ? "svi" : podPlanovi.Count.ToString()) +
                                "   Stavki: " + dt.Rows.Count;
                 lblInfo.Text = _osnovniInfo;
+            }
+        }
+
+        private static void DodajNedostaje(DataTable dt)
+        {
+            System.Data.DataColumn kolona = dt.Columns.Add("Nedostaje", typeof(decimal));
+            kolona.SetOrdinal(dt.Columns["Zaliha"].Ordinal + 1);
+
+            foreach (System.Data.DataRow red in dt.Rows)
+            {
+                decimal potrebno = red["Potrebno"] == DBNull.Value ? 0m : Convert.ToDecimal(red["Potrebno"]);
+                decimal zaliha = red["Zaliha"] == DBNull.Value ? 0m : Convert.ToDecimal(red["Zaliha"]);
+                red["Nedostaje"] = potrebno > 0m ? Math.Max(potrebno - zaliha, 0m) : 0m;
             }
         }
 
@@ -484,7 +511,7 @@ Where MpSifra in (" + string.Join(",", artikli) + @")
                 return;
             }
 
-            string[] kolicine = { "KoKolMateriala", "Potroseno", "Potrebno" };
+            string[] kolicine = { "KoKolMateriala", "Potroseno", "Potrebno", "Zaliha", "Nedostaje" };
             int umanjeno = 0;
 
             for (int i = 0; i < _dtPrikaz.Rows.Count; i++)
@@ -515,6 +542,8 @@ Where MpSifra in (" + string.Join(",", artikli) + @")
                 case "KoKolMateriala": e.Column.HeaderText = "Količina materijala"; break;
                 case "Potroseno": e.Column.HeaderText = "Potrošeno"; break;
                 case "Potrebno": e.Column.HeaderText = "Potrebno"; break;
+                case "Zaliha": e.Column.HeaderText = "Zaliha"; break;
+                case "Nedostaje": e.Column.HeaderText = "Nedostaje"; break;
                 case "JM": e.Column.HeaderText = "JM"; break;
                 case "MpOsnSklad": e.Column.HeaderText = "Osn. skladište"; break;
                 case "MpOsnLokacija": e.Column.HeaderText = "Osn. lokacija"; break;
@@ -522,7 +551,9 @@ Where MpSifra in (" + string.Join(",", artikli) + @")
 
             if (e.Column.MappingName == "KoKolMateriala" ||
                 e.Column.MappingName == "Potroseno" ||
-                e.Column.MappingName == "Potrebno")
+                e.Column.MappingName == "Potrebno" ||
+                e.Column.MappingName == "Zaliha" ||
+                e.Column.MappingName == "Nedostaje")
             {
                 GridNumericColumn num = e.Column as GridNumericColumn;
                 if (num != null)

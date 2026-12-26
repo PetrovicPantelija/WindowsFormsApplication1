@@ -115,9 +115,10 @@
             // 
             // btnPretrazi
             // 
-            this.btnPretrazi.Location = new System.Drawing.Point(133, 260);
+            this.btnPretrazi.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnPretrazi.Location = new System.Drawing.Point(124, 260);
             this.btnPretrazi.Name = "btnPretrazi";
-            this.btnPretrazi.Size = new System.Drawing.Size(95, 40);
+            this.btnPretrazi.Size = new System.Drawing.Size(124, 40);
             this.btnPretrazi.TabIndex = 2;
             this.btnPretrazi.Text = "Pretraži po kolekciji";
             this.btnPretrazi.UseVisualStyleBackColor = true;
@@ -204,9 +205,10 @@
             // button1
             // 
             this.button1.BackColor = System.Drawing.Color.YellowGreen;
+            this.button1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button1.Location = new System.Drawing.Point(6, 260);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(104, 40);
+            this.button1.Size = new System.Drawing.Size(112, 40);
             this.button1.TabIndex = 2;
             this.button1.Text = "Pretraži po planu";
             this.button1.UseVisualStyleBackColor = false;
@@ -214,9 +216,10 @@
             // 
             // btnPretraziRN
             // 
-            this.btnPretraziRN.Location = new System.Drawing.Point(391, 260);
+            this.btnPretraziRN.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnPretraziRN.Location = new System.Drawing.Point(382, 260);
             this.btnPretraziRN.Name = "btnPretraziRN";
-            this.btnPretraziRN.Size = new System.Drawing.Size(95, 40);
+            this.btnPretraziRN.Size = new System.Drawing.Size(104, 40);
             this.btnPretraziRN.TabIndex = 2;
             this.btnPretraziRN.Text = "Pretraži po RN";
             this.btnPretraziRN.UseVisualStyleBackColor = true;
@@ -224,9 +227,10 @@
             // 
             // btnPretrazipoDatumu
             // 
-            this.btnPretrazipoDatumu.Location = new System.Drawing.Point(261, 260);
+            this.btnPretrazipoDatumu.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnPretrazipoDatumu.Location = new System.Drawing.Point(254, 260);
             this.btnPretrazipoDatumu.Name = "btnPretrazipoDatumu";
-            this.btnPretrazipoDatumu.Size = new System.Drawing.Size(95, 40);
+            this.btnPretrazipoDatumu.Size = new System.Drawing.Size(122, 40);
             this.btnPretrazipoDatumu.TabIndex = 2;
             this.btnPretrazipoDatumu.Text = "Pretraži po datumu";
             this.btnPretrazipoDatumu.UseVisualStyleBackColor = true;

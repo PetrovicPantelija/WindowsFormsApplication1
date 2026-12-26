@@ -1016,9 +1016,24 @@ namespace WindowsFormsApplication1.Planovi_Excel
         private void button2_Click(object sender, EventArgs e)
         {
             InsertPlanovi ins = new InsertPlanovi();
-            ins.ProglasiIzlaznost(Convert.ToInt32(textBox1.Text.ToString()));
-            ins.ArhivirajPlan(Convert.ToInt32(textBox1.Text.ToString()));
-            this.Close();
+            button2.Enabled = false;
+            Cursor.Current = Cursors.WaitCursor;
+            try
+            {
+                ins.ProglasiIzlaznost(Convert.ToInt32(textBox1.Text.ToString()));
+                ins.ArhivirajPlan(Convert.ToInt32(textBox1.Text.ToString()));
+                this.Close();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Proglasavanje plana nije zavrseno. Javite administratoru.", "Proglasi konacno",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
+                button2.Enabled = true;
+            }
         }
     }
 }
