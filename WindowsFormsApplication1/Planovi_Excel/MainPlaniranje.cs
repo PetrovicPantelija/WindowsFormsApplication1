@@ -255,6 +255,12 @@ namespace WindowsFormsApplication1.Planovi_Excel
             rcl.Show();
         }
 
+        private void lblRadniCentri_Click(object sender, EventArgs e)
+        {
+            RadniCentri rc = new RadniCentri();
+            rc.Show();
+        }
+
         private void label17_Click(object sender, EventArgs e)
         {
             RazloziZaustavljanja rz = new RazloziZaustavljanja();

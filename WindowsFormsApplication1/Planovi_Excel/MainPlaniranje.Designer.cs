@@ -67,6 +67,7 @@ namespace WindowsFormsApplication1.Planovi_Excel
             this.iconButton2 = new FontAwesome.Sharp.IconButton();
             this.label16 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
+            this.lblRadniCentri = new System.Windows.Forms.Label();
             this.panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.IconButton)).BeginInit();
             this.panel1.SuspendLayout();
@@ -503,6 +504,7 @@ namespace WindowsFormsApplication1.Planovi_Excel
             // panel5
             // 
             this.panel5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(83)))), ((int)(((byte)(87)))));
+            this.panel5.Controls.Add(this.lblRadniCentri);
             this.panel5.Controls.Add(this.label10);
             this.panel5.Controls.Add(this.label14);
             this.panel5.Controls.Add(this.label15);
@@ -526,6 +528,19 @@ namespace WindowsFormsApplication1.Planovi_Excel
             this.label10.TabIndex = 23;
             this.label10.Text = "• Radni centar log";
             this.label10.Click += new System.EventHandler(this.label10_Click_1);
+            // 
+            // lblRadniCentri
+            // 
+            this.lblRadniCentri.AutoSize = true;
+            this.lblRadniCentri.Font = new System.Drawing.Font("Segoe UI Semibold", 10.2F, System.Drawing.FontStyle.Bold);
+            this.lblRadniCentri.ForeColor = System.Drawing.Color.White;
+            this.lblRadniCentri.Location = new System.Drawing.Point(12, 182);
+            this.lblRadniCentri.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblRadniCentri.Name = "lblRadniCentri";
+            this.lblRadniCentri.Size = new System.Drawing.Size(103, 19);
+            this.lblRadniCentri.TabIndex = 33;
+            this.lblRadniCentri.Text = "• Radni centri";
+            this.lblRadniCentri.Click += new System.EventHandler(this.lblRadniCentri_Click);
             // 
             // label14
             // 
@@ -669,5 +684,6 @@ namespace WindowsFormsApplication1.Planovi_Excel
         private System.Windows.Forms.Label label22;
         private System.Windows.Forms.Label label21;
         private System.Windows.Forms.Label label25;
+        private System.Windows.Forms.Label lblRadniCentri;
     }
 }
