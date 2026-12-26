@@ -40,6 +40,8 @@ namespace WindowsFormsApplication1
             IdForme();
             PravoPristupa();
 
+            DodajDugmePiktogrami();
+
             leftBorderBtn = new Panel();
             leftBorderBtn.Size = new Size(7, 50);
             PanelMenu.Controls.Add(leftBorderBtn);
@@ -284,6 +286,8 @@ namespace WindowsFormsApplication1
             IdGrupe();
             IdForme();
             PravoPristupa();
+
+            DodajDugmePiktogrami();
 
             leftBorderBtn = new Panel();
             leftBorderBtn.Size = new Size(7, 50);
@@ -533,6 +537,45 @@ namespace WindowsFormsApplication1
         {
             PakovanjaPlanovi.PakovanjeBarkodNabavka pakovanjeBarkodNabavka = new PakovanjaPlanovi.PakovanjeBarkodNabavka(KorisnikM);
             pakovanjeBarkodNabavka.Show();
+        }
+
+        // ZAH-019: unos piktograma za etikete
+        private void DodajDugmePiktogrami()
+        {
+            IconButton btn = new IconButton
+            {
+                Name = "btnPiktogrami",
+                Text = "Piktogrami",
+                IconChar = IconChar.Recycle,
+                IconColor = Color.White,
+                IconSize = 24,
+                ForeColor = Color.White,
+                Font = btnProizvodnja.Font,
+                Dock = DockStyle.Top,
+                Height = btnProizvodnja.Height,
+                Padding = btnProizvodnja.Padding,
+                FlatStyle = FlatStyle.Flat,
+                ImageAlign = ContentAlignment.MiddleLeft,
+                TextAlign = ContentAlignment.MiddleLeft,
+                TextImageRelation = TextImageRelation.ImageBeforeText
+            };
+            btn.FlatAppearance.BorderSize = 0;
+            btn.FlatAppearance.MouseOverBackColor = BojaAkcenta;
+            btn.Click += btnPiktogrami_Click;
+            PanelMenu.Controls.Add(btn);
+            btn.BringToFront(); // Dock.Top: ide ispod "Proizvodnja"
+        }
+
+        private void btnPiktogrami_Click(object sender, EventArgs e)
+        {
+            Nabavka.frmPiktogrami frm = new Nabavka.frmPiktogrami();
+            PravoP = frm.Pravo;
+            if (PravoP == true)
+            {
+                ActivateButton(sender, RGBColors.color1);
+                OpenChildForm(frm);
+            }
+            else { frm.Dispose(); return; }
         }
 
         private void btnProizvodnja_Click(object sender, EventArgs e)
