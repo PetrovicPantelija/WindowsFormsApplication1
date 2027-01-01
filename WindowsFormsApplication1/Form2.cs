@@ -36,6 +36,8 @@ namespace WindowsFormsApplication1
             IdGrupe();
             IdForme();
             PravoPristupa();
+            // najcesce se zatvara prethodna godina
+            textBox2.Text = ((DateTime.Now.Year - 1) % 100).ToString();
         }
         public string IdGrupe()
         {
@@ -127,13 +129,61 @@ namespace WindowsFormsApplication1
 
         private void button2_Click(object sender, System.EventArgs e)
         {
-            InsertArhiva isporuka = new InsertArhiva();
+            int najveci;
+            int godina;
+            if (!int.TryParse(textBox1.Text.Trim(), out najveci) || najveci < 1 || najveci > 100000)
+            {
+                MessageBox.Show("Unesite polje „Brojevi manji od“ (ceo broj od 1 do 100000).", "Arhiviranje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                textBox1.Focus();
+                return;
+            }
+            if (!int.TryParse(textBox2.Text.Trim(), out godina) || godina < 20 || godina > 99)
+            {
+                MessageBox.Show("Unesite polje „Godina“ sa dve cifre (npr. 26).", "Arhiviranje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                textBox2.Focus();
+                return;
+            }
 
-            isporuka.PrebaciIzRKShiping(Convert.ToInt32(textBox1.Text));
-            isporuka.PrebaciIzRKShipingItemPak(Convert.ToInt32(textBox1.Text));
-            isporuka.PrebaciIzRKShipingItemRec(Convert.ToInt32(textBox1.Text));
-            isporuka.PrebaciIzRkShippingItemPro(Convert.ToInt32(textBox1.Text));
-         
+            InsertArhiva arhiva = new InsertArhiva();
+            try
+            {
+                DataRow p = arhiva.ArhivaPregled(najveci);
+                int zavrsene = Convert.ToInt32(p["Zavrsene"]);
+                int uObradi = Convert.ToInt32(p["UObradi"]);
+                int pocetne = Convert.ToInt32(p["Pocetne"]);
+                if (zavrsene + uObradi + pocetne == 0)
+                {
+                    MessageBox.Show("Nema isporuka sa brojem manjim od " + najveci + ".", "Arhiviranje", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                string pitanje =
+                    "Brojevi manji od " + najveci + " prebacuju se u arhivu (godina " + godina + ", novi broj = " + (godina * 100000) + " + broj)\n" +
+                    "i BRIŠU iz tekućih tabela.\n\n" +
+                    "Završene isporuke: " + zavrsene + "\n" +
+                    "U obradi (nisu završene): " + uObradi + "\n" +
+                    "Početne (nisu završene): " + pocetne + "\n" +
+                    "Paketi: " + p["Paketi"] + ", reklamacije: " + p["Reklamacije"] + ", pro stavke: " + p["ProStavke"] + "\n\n" +
+                    "Da li da nastavim?";
+                if (MessageBox.Show(pitanje, "Arhiviranje", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                Cursor = Cursors.WaitCursor;
+                button2.Enabled = false;
+                arhiva.Arhiviraj(najveci, godina);
+                MessageBox.Show("Arhivirano isporuka: " + (zavrsene + uObradi + pocetne) + ".", "Arhiviranje", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show("Arhiviranje nije izvršeno, podaci nisu menjani.\n\n" + ex.Message, "Arhiviranje", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+                button2.Enabled = true;
+            }
         }
     }
 }

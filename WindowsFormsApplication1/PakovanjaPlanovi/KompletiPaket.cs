@@ -29,10 +29,52 @@ namespace WindowsFormsApplication1.PakovanjaPlanovi
         {
             InitializeComponent();
             JelaTema.Primeni(this);
+
+            // širine kolona koje korisnik podesi ostaju zapamćene
+            SirineKolona.Prikljuci(dataGridView1);
+            SirineKolona.Prikljuci(dataGridView2);
+            SirineKolona.Prikljuci(dataGridView3);
+            SirineKolona.Prikljuci(dataGridView4);
+            SirineKolona.Prikljuci(dataGridView5);
+
+            Resize += (s, e) => RasporediTabele();
+        }
+
+        // Gornje tabele su poravnate sa donjima i iste su visine.
+        private void RasporediTabele()
+        {
+            if (ClientSize.Width < 100 || ClientSize.Height < 300) return;
+
+            const int razmak = 8;
+
+            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            dataGridView2.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            dataGridView3.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+            int vrh = dataGridView2.Top;
+            int visinaGore = (ClientSize.Height - vrh) * 40 / 100;
+            // četiri desne tabele idu uz levu, da krajnje desne stanu cele
+            int levo = dataGridView1.Right + razmak;
+            int levoDesne = levo + dataGridView4.Width + razmak;
+            int sirinaDesno = Math.Max(200, ClientSize.Width - levoDesne - razmak);
+
+            dataGridView1.Height = ClientSize.Height - dataGridView1.Top - razmak;
+
+            dataGridView2.SetBounds(levo, vrh, dataGridView4.Width, visinaGore);
+            dataGridView3.SetBounds(levoDesne, vrh, sirinaDesno, visinaGore);
+            label2.Left = dataGridView2.Left;
+
+            label4.Location = new Point(levo, dataGridView2.Bottom + 12);
+            int vrhDole = label4.Bottom + 6;
+            int visinaDole = ClientSize.Height - vrhDole - razmak;
+
+            dataGridView4.SetBounds(levo, vrhDole, dataGridView4.Width, visinaDole);
+            dataGridView5.SetBounds(levoDesne, vrhDole, sirinaDesno, visinaDole);
         }
 
         private void KompletiPaket_Load(object sender, EventArgs e)
         {
+            RasporediTabele();
             FillSviPaketi();
         }
         private void FillSviPaketi()
@@ -328,7 +370,7 @@ order by S.LargoProizvodID, S.MP;";
                 }
             }
         }
-        private Dictionary<int, string> GetNazivMap(IEnumerable<int> ids)
+        private Dictionary<int, string> GetNazivMap(IEnumerable<int> ids, Dictionary<int, string> sifre)
         {
             var map = new Dictionary<int, string>();
             var list = ids?.Distinct().ToList() ?? new List<int>();
@@ -337,7 +379,7 @@ order by S.LargoProizvodID, S.MP;";
             string inList = string.Join(",", list);
             using (var conn = new SqlConnection(connect))
             using (var cmd = new SqlCommand($@"
-                SELECT MpSifra, RTrim(MpStaraSif) as Naziv
+                SELECT MpSifra, RTrim(MpNaziv) as Naziv, RTrim(MpStaraSif) as Sifra
                 FROM MaticniPodatki
                 WHERE MpSifra IN ({inList})", conn))
             {
@@ -349,7 +391,10 @@ order by S.LargoProizvodID, S.MP;";
                         int id = rdr.IsDBNull(0) ? 0 : rdr.GetInt32(0);
                         string naziv = rdr.IsDBNull(1) ? null : rdr.GetString(1);
                         if (!map.ContainsKey(id))
+                        {
                             map[id] = naziv;
+                            sifre[id] = rdr.IsDBNull(2) ? null : rdr.GetString(2);
+                        }
                     }
                 }
             }
@@ -362,6 +407,10 @@ order by S.LargoProizvodID, S.MP;";
             public string Naziv { get; set; }
             public int Kompleta { get; set; }
             public string Barcode { get; set; }
+
+            // stara šifra: ne prikazuje se, koristi je Update0 i upis u bazu
+            [Browsable(false)]
+            public string Sifra { get; set; }
         }
         private Dictionary<int, string> GetBarcodeMapFromGrid()
         {
@@ -456,7 +505,8 @@ order by S.LargoProizvodID, S.MP;";
                 }
             }
 
-            var nazivMap = GetNazivMap(kompletCountPerPackage.Keys);
+            var sifraMap = new Dictionary<int, string>();
+            var nazivMap = GetNazivMap(kompletCountPerPackage.Keys, sifraMap);
             var barcodeMap = GetBarcodeMapFromGrid();
 
             int rb = 1;
@@ -469,7 +519,8 @@ order by S.LargoProizvodID, S.MP;";
                     LargoProizvodID = kv.Key,
                     Naziv = nazivMap.TryGetValue(kv.Key, out var name) ? name : null,
                     Kompleta = kv.Value,
-                    Barcode = barcodeMap.TryGetValue(kv.Key, out var bc) ? bc : null
+                    Barcode = barcodeMap.TryGetValue(kv.Key, out var bc) ? bc : null,
+                    Sifra = sifraMap.TryGetValue(kv.Key, out var sifra) ? sifra : null
                 })
                 .ToList();
 
@@ -490,7 +541,7 @@ order by S.LargoProizvodID, S.MP;";
 
             dataGridView4.Columns[0].Width = 50;
             dataGridView4.Columns[1].Width = 70;
-            dataGridView4.Columns[2].Width = 100;
+            dataGridView4.Columns[2].Width = 250;
             dataGridView4.Columns[3].Width = 70;
 
             dataGridView5.DataSource = finalPerPackageAndMp;
@@ -587,7 +638,7 @@ order by S.LargoProizvodID, S.MP;";
             {
                 if (item.Kompleta != 0) continue;
 
-                var name = (item.Naziv ?? string.Empty).Trim().ToUpperInvariant();
+                var name = (item.Sifra ?? string.Empty).Trim().ToUpperInvariant();
 
                 if (g8.Any(p => name.StartsWith(p))) item.Kompleta = 8;
                 else if (g5.Any(p => name.StartsWith(p))) item.Kompleta = 5;
@@ -665,7 +716,8 @@ VALUES
                             if (!int.TryParse(row.Cells["LargoProizvodID"].Value.ToString(), out id))
                                 continue;
 
-                            string naziv = row.Cells["Naziv"].Value?.ToString() ?? string.Empty;
+                            // u jela_lager se i dalje upisuje stara šifra, kao do sada
+                            string naziv = (row.DataBoundItem as KompletiRow)?.Sifra ?? string.Empty;
 
                             int kompleta = 0;
                             int.TryParse(row.Cells["Kompleta"].Value?.ToString() ?? "0", out kompleta);

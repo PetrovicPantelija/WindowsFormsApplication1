@@ -13,226 +13,68 @@ namespace WindowsFormsApplication1
 {
     class InsertArhiva
     {
-        public void PrebaciIzRKShiping(int Najveci)
+        private static string KonekcioniString
         {
+            get { return ConfigurationManager.ConnectionStrings["WindowsFormsApplication1.Properties.Settings.NedraConnectionString"].ConnectionString; }
+        }
 
-            var s_connection = ConfigurationManager.ConnectionStrings["WindowsFormsApplication1.Properties.Settings.NedraConnectionString"].ConnectionString;
-            SqlConnection myConnection = new SqlConnection(s_connection);
-            SqlCommand myCommand = myConnection.CreateCommand();
-            myCommand.CommandText = "PrebaciIzRKShiping";
-            myCommand.CommandType = System.Data.CommandType.StoredProcedure;
-
-            SqlParameter parameter = new SqlParameter();
-            parameter.ParameterName = "@Najveci";
-            parameter.SqlDbType = SqlDbType.Int;
-            parameter.Direction = ParameterDirection.Input;
-            parameter.Value = Najveci;
-
-            myCommand.Parameters.Add(parameter);
-            // PrepareCommand(myCommand);
-        
-
-            myConnection.Open();
-            SqlTransaction myTransaction = myConnection.BeginTransaction();
-            myCommand.Transaction = myTransaction;
-            bool error = true;
-            try
+        // Koliko zaglavlja i stavki ima ispod zadatog broja (pre arhiviranja).
+        public DataRow ArhivaPregled(int najveci)
+        {
+            using (SqlConnection conn = new SqlConnection(KonekcioniString))
+            using (SqlDataAdapter adapter = new SqlDataAdapter("ArhivaPregled", conn))
             {
-                myCommand.ExecuteNonQuery();
-                myTransaction.Commit();
-                myTransaction = myConnection.BeginTransaction();
-                myCommand.Transaction = myTransaction;
-            }
-
-            catch (SqlException)
-            {
-                throw new Exception("Neuspešan upis računa u bazu");
-            }
-
-            finally
-            {
-                if (!error)
-                {
-                    myTransaction.Commit();
-                    MessageBox.Show("Unos kombinacije je uspesno zavrsen", "Rezultat generisanja",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                }
-
-
-                myConnection.Close();
-
-                if (error)
-                {
-                    // Nedra.DataSet1TableAdapters.QueriesTableAdapter adapter = new Nedra.DataSet1TableAdapters.QueriesTableAdapter();
-                }
+                adapter.SelectCommand.CommandType = CommandType.StoredProcedure;
+                adapter.SelectCommand.CommandTimeout = 600;
+                adapter.SelectCommand.Parameters.Add("@Najveci", SqlDbType.Int).Value = najveci;
+                DataTable tabela = new DataTable();
+                adapter.Fill(tabela);
+                return tabela.Rows[0];
             }
         }
 
-        public void PrebaciIzRKShipingItemPak(int Najveci)
+        // Sve procedure idu u jednoj transakciji: ili se arhivira sve, ili nista.
+        public void Arhiviraj(int najveci, int godina)
         {
-
-            var s_connection = ConfigurationManager.ConnectionStrings["WindowsFormsApplication1.Properties.Settings.NedraConnectionString"].ConnectionString;
-            SqlConnection myConnection = new SqlConnection(s_connection);
-            SqlCommand myCommand = myConnection.CreateCommand();
-            myCommand.CommandText = "PrebaciIzRKShipingItemPak";
-            myCommand.CommandType = System.Data.CommandType.StoredProcedure;
-
-            SqlParameter parameter = new SqlParameter();
-            parameter.ParameterName = "@Najveci";
-            parameter.SqlDbType = SqlDbType.Int;
-            parameter.Direction = ParameterDirection.Input;
-            parameter.Value = Najveci;
-
-            myCommand.Parameters.Add(parameter);
-            // PrepareCommand(myCommand);
-
-
-            myConnection.Open();
-            SqlTransaction myTransaction = myConnection.BeginTransaction();
-            myCommand.Transaction = myTransaction;
-            bool error = true;
-            try
+            string[] procedure =
             {
-                myCommand.ExecuteNonQuery();
-                myTransaction.Commit();
-                myTransaction = myConnection.BeginTransaction();
-                myCommand.Transaction = myTransaction;
-            }
+                // zaglavlja: zavrsene, tekuce, pocetne (prva proverava da li su brojevi vec u arhivi)
+                "PrebaciIzRKShiping",
+                "PrebaciIzRKShiping_ArhivaTekuce",
+                "PrebaciIzRKShiping_ArhivaPocetna",
+                // stavke: u arhivu pa brisanje
+                "PrebaciIzRKShipingItemPak",
+                "PrebaciIzRKShipingItemPak_ArhivaTekuce",
+                "PrebaciIzRKShipingItemPak_ArhivaPocetna",
+                "PrebaciIzRKShipingItemRec",
+                "PrebaciIzRKShipingItemRec_ArhivaTekuce",
+                "PrebaciIzRKShipingItemRec_ArhivaPocetna",
+                "PrebaciIzRkShippingItemPro",
+                "PrebaciIzRkShippingItemPro_ArhivaTekuce",
+                "PrebaciIzRkShippingItemPro_ArhivaPocetna",
+                // brisanje zaglavlja na kraju
+                "BrisiArhiviraneIsporuke"
+            };
 
-            catch (SqlException)
+            using (SqlConnection conn = new SqlConnection(KonekcioniString))
             {
-                throw new Exception("Neuspešan upis računa u bazu");
-            }
-
-            finally
-            {
-                if (!error)
+                conn.Open();
+                // Serializable: dok traje arhiviranje niko ne moze da doda stavku koja bi bila samo obrisana.
+                using (SqlTransaction transakcija = conn.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    myTransaction.Commit();
-                    MessageBox.Show("Unos kombinacije je uspesno zavrsen", "Rezultat generisanja",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                }
-
-
-                myConnection.Close();
-
-                if (error)
-                {
-                    // Nedra.DataSet1TableAdapters.QueriesTableAdapter adapter = new Nedra.DataSet1TableAdapters.QueriesTableAdapter();
-                }
-            }
-        }
-
-        public void PrebaciIzRKShipingItemRec(int Najveci)
-        {
-
-            var s_connection = ConfigurationManager.ConnectionStrings["WindowsFormsApplication1.Properties.Settings.NedraConnectionString"].ConnectionString;
-            SqlConnection myConnection = new SqlConnection(s_connection);
-            SqlCommand myCommand = myConnection.CreateCommand();
-            myCommand.CommandText = "PrebaciIzRKShipingItemRec";
-            myCommand.CommandType = System.Data.CommandType.StoredProcedure;
-
-            SqlParameter parameter = new SqlParameter();
-            parameter.ParameterName = "@Najveci";
-            parameter.SqlDbType = SqlDbType.Int;
-            parameter.Direction = ParameterDirection.Input;
-            parameter.Value = Najveci;
-
-            myCommand.Parameters.Add(parameter);
-            // PrepareCommand(myCommand);
-
-
-            myConnection.Open();
-            SqlTransaction myTransaction = myConnection.BeginTransaction();
-            myCommand.Transaction = myTransaction;
-            bool error = true;
-            try
-            {
-                myCommand.ExecuteNonQuery();
-                myTransaction.Commit();
-                myTransaction = myConnection.BeginTransaction();
-                myCommand.Transaction = myTransaction;
-            }
-
-            catch (SqlException)
-            {
-                throw new Exception("Neuspešan upis računa u bazu");
-            }
-
-            finally
-            {
-                if (!error)
-                {
-                    myTransaction.Commit();
-                    MessageBox.Show("Unos kombinacije je uspesno zavrsen", "Rezultat generisanja",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                }
-
-
-                myConnection.Close();
-
-                if (error)
-                {
-                    // Nedra.DataSet1TableAdapters.QueriesTableAdapter adapter = new Nedra.DataSet1TableAdapters.QueriesTableAdapter();
-                }
-            }
-        }
-
-        public void PrebaciIzRkShippingItemPro(int Najveci)
-        {
-
-            var s_connection = ConfigurationManager.ConnectionStrings["WindowsFormsApplication1.Properties.Settings.NedraConnectionString"].ConnectionString;
-            SqlConnection myConnection = new SqlConnection(s_connection);
-            SqlCommand myCommand = myConnection.CreateCommand();
-            myCommand.CommandText = "PrebaciIzRkShippingItemPro";
-            myCommand.CommandType = System.Data.CommandType.StoredProcedure;
-
-            SqlParameter parameter = new SqlParameter();
-            parameter.ParameterName = "@Najveci";
-            parameter.SqlDbType = SqlDbType.Int;
-            parameter.Direction = ParameterDirection.Input;
-            parameter.Value = Najveci;
-
-            myCommand.Parameters.Add(parameter);
-            // PrepareCommand(myCommand);
-
-
-            myConnection.Open();
-            SqlTransaction myTransaction = myConnection.BeginTransaction();
-            myCommand.Transaction = myTransaction;
-            bool error = true;
-            try
-            {
-                myCommand.ExecuteNonQuery();
-                myTransaction.Commit();
-                myTransaction = myConnection.BeginTransaction();
-                myCommand.Transaction = myTransaction;
-            }
-
-            catch (SqlException)
-            {
-                throw new Exception("Neuspešan upis računa u bazu");
-            }
-
-            finally
-            {
-                if (!error)
-                {
-                    myTransaction.Commit();
-                    MessageBox.Show("Unos kombinacije je uspesno zavrsen", "Rezultat generisanja",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                }
-
-
-                myConnection.Close();
-
-                if (error)
-                {
-                    // Nedra.DataSet1TableAdapters.QueriesTableAdapter adapter = new Nedra.DataSet1TableAdapters.QueriesTableAdapter();
+                    foreach (string naziv in procedure)
+                    {
+                        using (SqlCommand cmd = new SqlCommand(naziv, conn, transakcija))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandTimeout = 0;
+                            cmd.Parameters.Add("@Najveci", SqlDbType.Int).Value = najveci;
+                            cmd.Parameters.Add("@Godina", SqlDbType.Int).Value = godina;
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                    // Ako neka procedura pukne, Dispose transakcije ponistava sve.
+                    transakcija.Commit();
                 }
             }
         }
