@@ -1069,18 +1069,6 @@ namespace WindowsFormsApplication1
             else { return; }
         }
 
-        private void btnArhiviranje_Click(object sender, EventArgs e)
-        {
-            Meniji.frmArhiviranje a = new Meniji.frmArhiviranje();
-            PravoP = a.Pravo;
-            if (PravoP == true)
-            {
-                ActivateButton(sender, RGBColors.color1);
-                OpenChildForm(new Meniji.frmArhiviranje());
-            }
-            else { return; }
-        }
-
         private void btnReklamacija_Click(object sender, EventArgs e)
         {
             Meniji.frmReklamacije r = new Meniji.frmReklamacije();

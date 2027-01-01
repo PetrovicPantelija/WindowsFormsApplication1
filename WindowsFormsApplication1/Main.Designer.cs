@@ -48,7 +48,6 @@
             this.btnAnalaizeMagacin = new FontAwesome.Sharp.IconButton();
             this.btnMagacin = new FontAwesome.Sharp.IconButton();
             this.btnReklamacija = new FontAwesome.Sharp.IconButton();
-            this.btnArhiviranje = new FontAwesome.Sharp.IconButton();
             this.btnTimovi = new FontAwesome.Sharp.IconButton();
             this.btn2018 = new FontAwesome.Sharp.IconButton();
             this.btnPrenos = new FontAwesome.Sharp.IconButton();
@@ -94,7 +93,6 @@
             this.PanelMenu.Controls.Add(this.btnAnalaizeMagacin);
             this.PanelMenu.Controls.Add(this.btnMagacin);
             this.PanelMenu.Controls.Add(this.btnReklamacija);
-            this.PanelMenu.Controls.Add(this.btnArhiviranje);
             this.PanelMenu.Controls.Add(this.btnTimovi);
             this.PanelMenu.Controls.Add(this.btn2018);
             this.PanelMenu.Controls.Add(this.btnPrenos);
@@ -183,30 +181,6 @@
             this.btnReklamacija.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnReklamacija.UseVisualStyleBackColor = true;
             this.btnReklamacija.Click += new System.EventHandler(this.btnReklamacija_Click);
-            // 
-            // btnArhiviranje
-            // 
-            this.btnArhiviranje.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnArhiviranje.FlatAppearance.BorderSize = 0;
-            this.btnArhiviranje.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnArhiviranje.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnArhiviranje.ForeColor = System.Drawing.Color.White;
-            this.btnArhiviranje.IconChar = FontAwesome.Sharp.IconChar.Archive;
-            this.btnArhiviranje.IconColor = System.Drawing.Color.White;
-            this.btnArhiviranje.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.btnArhiviranje.IconSize = 24;
-            this.btnArhiviranje.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnArhiviranje.Location = new System.Drawing.Point(0, 589);
-            this.btnArhiviranje.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.btnArhiviranje.Name = "btnArhiviranje";
-            this.btnArhiviranje.Padding = new System.Windows.Forms.Padding(20, 0, 21, 0);
-            this.btnArhiviranje.Size = new System.Drawing.Size(240, 62);
-            this.btnArhiviranje.TabIndex = 15;
-            this.btnArhiviranje.Text = "Arhiviranje";
-            this.btnArhiviranje.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnArhiviranje.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnArhiviranje.UseVisualStyleBackColor = true;
-            this.btnArhiviranje.Click += new System.EventHandler(this.btnArhiviranje_Click);
             // 
             // btnTimovi
             // 
@@ -798,7 +772,6 @@
         private FontAwesome.Sharp.IconButton btnAnalaizeMagacin;
         private FontAwesome.Sharp.IconButton btnMagacin;
         private FontAwesome.Sharp.IconButton btnReklamacija;
-        private FontAwesome.Sharp.IconButton btnArhiviranje;
         private FontAwesome.Sharp.IconButton btnTimovi;
         private FontAwesome.Sharp.IconButton btn2018;
         private FontAwesome.Sharp.IconButton btnPrenos;

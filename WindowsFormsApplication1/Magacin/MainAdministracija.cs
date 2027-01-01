@@ -101,7 +101,7 @@ namespace WindowsFormsApplication1.Magacin
             };
 
             // Kreiranje univerzalnih menija u petlji
-            string[] stavkeMenija = { "Organizacione jedinice", "Korisnici", "Prava - Grupe", "Prava - forme", "Dodeli grupu", "Dodeli pravo", "Skladiste pravo", "UvozWebaplikacija" };
+            string[] stavkeMenija = { "Organizacione jedinice", "Korisnici", "Prava - Grupe", "Prava - forme", "Dodeli grupu", "Dodeli pravo", "Skladiste pravo", "UvozWebaplikacija", "Arhiviranje" };
             int topOffset = 30;
 
             foreach (string stavka in stavkeMenija)
@@ -289,6 +289,12 @@ namespace WindowsFormsApplication1.Magacin
                 };
                 pnlEkran.Controls.Add(lblInfo);
                 LoadFormInPanel(new SkladistePrava(), pnlEkran);
+            }
+            else if (nazivModula == "Arhiviranje")
+            {
+                // Premesteno iz menija isporuka (Main)
+                Meniji.frmArhiviranje arhiviranje = new Meniji.frmArhiviranje();
+                if (arhiviranje.Pravo) LoadFormInPanel(arhiviranje, pnlEkran);
             }
             else if (nazivModula == "UvozWebaplikacija")
             {
